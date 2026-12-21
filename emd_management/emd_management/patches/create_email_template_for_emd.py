@@ -1,14 +1,21 @@
 import frappe
 
+TEMPLATE_NAME = "EMD Reminder"
+
+
 def execute():
-    create_email_template_for_emd()
+	create_email_template_for_emd()
+
 
 def create_email_template_for_emd():
-	et=frappe.new_doc("Email Template")
-	et.name="Testing"
-	et.subject="Refund of EMD"
-	et.use_html==1	
-	et.response_html="""
+	if frappe.db.exists("Email Template", TEMPLATE_NAME):
+		return
+
+	et = frappe.new_doc("Email Template")
+	et.name = TEMPLATE_NAME
+	et.subject = "Refund of EMD"
+	et.use_html = 1
+	et.response_html = """
 	Dear Sir<br><br>
 			May we invite your kind immediate attention to our following E.M.D./s which may please be refunded in  case the tender/s have been finalised.<br><br>
 
@@ -48,4 +55,4 @@ def create_email_template_for_emd():
 
 				</div>"""
 
-	et.save(ignore_permissions=True)
+	et.insert(ignore_permissions=True)

@@ -1,2 +1,4 @@
 emd_management.emd_management.patches.create_email_template_for_emd
 emd_management.emd_management.patches.voucher_options
+emd_management.emd_management.patches.create_email_template_for_emd #2026-12-21
+emd_management.emd_management.patches.voucher_options #2026-12-21
