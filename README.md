@@ -18,9 +18,10 @@ Standard ERPNext has no document for a tender deposit. Teams post a Journal Entr
 - **Refund with interest.** Tick Returned and enter the return date, the account that received the money, and any interest with its income account. The app posts the return entry and sets the status to Refunded.
 - **Forfeiture.** Tick Forfeited and choose a write-off account. The app writes the deposit off and sets the status to Forfeited.
 - **Undo buttons.** Cancel Return and Cancel Forfeited reverse the return or write-off entry and put the EMD back to Paid or Due.
-- **Status and list colours.** Each EMD is Paid, Due, Refunded or Forfeited, shown in colour in the EMD list. An EMD is marked Due when its due date has passed at submit or at the next update.
-- **Weekly refund reminders.** On a Due EMD, tick Send Weekly Reminder to open the Reminder Setup section: recipient (filled from the contact's email), CC, email template and message. A weekly job emails the issuer with the subject "Refund Of EMD" until the deposit is marked returned.
-- **Journal Entry voucher type.** A patch and a property setter add "EMD Entry" to the Journal Entry voucher types.
+- **Status and list colours.** Each EMD is Paid, Due, Refunded or Forfeited, shown in colour in the EMD list. A daily job marks an EMD as Due once its due date has passed.
+- **Apps screen.** The app shows on the Frappe apps screen with its own logo.
+- **Weekly refund reminders.** On a Due EMD, tick Send Weekly Reminder to open the Reminder Setup section: recipient (filled from the contact's email), CC, email template and message. A weekly job emails the issuer with the subject "Refund Of EMD" while the EMD is Due.
+- **Journal Entry voucher type.** A patch adds "EMD Entry" to the Journal Entry voucher types of your ERPNext version.
 
 Access is for the System Manager and Accounts Manager roles. The app adds no reports or dashboards. Use the EMD list filters, or ERPNext's General Ledger and Accounts Receivable reports on the deposit account, to see what is outstanding.
 
@@ -28,10 +29,9 @@ Access is for the System Manager and Accounts Manager roles. The app adds no rep
 
 | ERPNext / Frappe | Branch |
 | --- | --- |
+| Version 16 | `version-16` |
 | Version 15 | `version-15` |
 | Version 14 | `version-14` |
-
-A version 16 release is not published yet.
 
 ## Installation
 
@@ -40,17 +40,17 @@ On Frappe Cloud, add the app from the [marketplace listing](https://cloud.frappe
 On your own bench:
 
 ```bash
-bench get-app https://github.com/finbyz/emd_management --branch version-15
+bench get-app https://github.com/finbyz/emd_management --branch version-16
 bench --site yoursite install-app emd_management
 ```
 
-Use `--branch version-14` for ERPNext 14.
+Use `--branch version-15` for ERPNext 15 or `--branch version-14` for ERPNext 14.
 
 ## Set up
 
 1. In the Chart of Accounts, create a receivable account for EMD deposits, an expense account for bank charges, an income account for interest and a write-off account.
 2. Opening deposits use the `Temporary Opening - <company abbr>` account, and return entries use the cost center `Main - <company abbr>`. Check both exist.
-3. Optionally create an Email Template for the refund reminder.
+3. The app creates an Email Template called "EMD Reminder" for the refund reminder. Edit its text if you need to.
 
 ## First use
 
