@@ -1,13 +1,10 @@
 # Copyright (c) 2023, FinByz and contributors
 # For license information, please see license.txt
 
-from __future__ import unicode_literals
 import frappe
 from frappe.model.document import Document
-from frappe.utils import flt
+from frappe.utils import flt, getdate
 from frappe.utils.background_jobs import enqueue
-from erpnext.accounts.utils import get_fiscal_year, now , getdate
-import json
 
 
 class EMD(Document):  
@@ -20,14 +17,14 @@ class EMD(Document):
         if (
             not self.returned
             and not self.forfeited
-            and not self.due_date < str(getdate())
+            and not getdate(self.due_date) < getdate()
         ):
             self.db_set("status", "Paid")
             # self.status = "Paid" Commented By Sahil
         else:
             self.db_set("status", "Due")
             # self.status = "Due" Commented By Sahil
-        # if self.due_date < str(getdate()):
+        # if getdate(self.due_date) < getdate():
         #     self.status ="Due"
         # if self.forfeited:
         #     self.status = "Forfeited"
@@ -35,7 +32,7 @@ class EMD(Document):
     def on_submit(self):
         if not self.due_date:
             frappe.throw("Due Date is Mandatory.")
-        if self.posting_date > self.due_date:
+        if getdate(self.posting_date) > getdate(self.due_date):
             frappe.throw("Due date cannot not be before posting date.")
         if self.returned and self.forfeited:
             frappe.throw("Return and Forfeited both not allowed. You can do entry against the return or forfeited. ")
@@ -95,7 +92,7 @@ class EMD(Document):
             self.db_set('returned', 0)
             self.db_set('return_account', None)
             self.db_set('return_date', None)
-            if self.due_date < str(getdate()):
+            if getdate(self.due_date) < getdate():
                 self.db_set("status", "Due")
             else: 
                 self.db_set("status", "Paid")
@@ -108,7 +105,7 @@ class EMD(Document):
             jv.cancel()
             self.db_set('forfeited', 0)
             self.db_set('write_off_account', None)
-            if self.due_date < str(getdate()):
+            if getdate(self.due_date) < getdate():
                 self.db_set("status", "Due")
             else: 
                 self.db_set("status", "Paid")
@@ -164,7 +161,7 @@ class EMD(Document):
         elif (
             not self.returned
             and not self.forfeited
-            and not self.due_date < str(getdate())
+            and not getdate(self.due_date) < getdate()
         ):
             self.db_set("status", "Paid")
         else:
@@ -209,7 +206,7 @@ class EMD(Document):
         elif (
             not self.returned
             and not self.forfeited
-            and not self.due_date < str(getdate())
+            and not getdate(self.due_date) < getdate()
         ):
             self.db_set("status", "Paid")
         else:
@@ -227,6 +224,8 @@ class EMD(Document):
 
 
     def send_email(self):
+        if not (self.send_weekly_reminder and self.receipient):
+            return
         email_args = {
             "recipients": self.receipient,
             "cc": self.cc_to,
@@ -236,7 +235,11 @@ class EMD(Document):
         frappe.sendmail(**email_args)
 
 def send_emails():
-    data=frappe.db.get_list("EMD" , {'send_weekly_reminder' : 1 , "returned" : 0},fields=["receipient", "cc_to", "invitation_message"])
+    data = frappe.get_all(
+        "EMD",
+        filters={"docstatus": 1, "status": "Due", "send_weekly_reminder": 1, "receipient": ["is", "set"]},
+        fields=["receipient", "cc_to", "invitation_message"],
+    )
     for i in data:
         email_args = {
             "recipients": i.receipient,
@@ -261,9 +264,14 @@ def send_emails():
 # 	st.status = status
 # 	st.save()
         
-def change_status_on_due(self):
-    if self.due_date < str(getdate()):
-        self.status ="Due"
+def change_status_on_due():
+    """Daily job: mark submitted EMDs as Due once their due date has passed."""
+    for name in frappe.get_all(
+        "EMD",
+        filters={"docstatus": 1, "status": "Paid", "due_date": ["<", getdate()]},
+        pluck="name",
+    ):
+        frappe.db.set_value("EMD", name, "status", "Due")
 
 @frappe.whitelist()
 def get_bank_account(mode_of_payment):
@@ -277,27 +285,3 @@ def validate(self,method):
     if self.is_opening=="Yes":
         self.extra_charges = 0.0
         self.expense_account = None
-
-
-    
-@frappe.whitelist()
-def cancel_return(self):
-    if self.return_journal_entry:
-        frappe.get_doc("Journal Entry", self.return_journal_entry).cancel()
-        # jv.cancel()
-        self.db_set({'returned', 0})
-        self.db_set("return_account", 0)
-        self.db_set("return_date", None) 
-        self.db_set('return_journal_entry', None)
-        self.db_set("status", "Paid")
-
-@frappe.whitelist()
-def cancel_forfeited(self):
-    if self.return_forfeited_entry:
-        frappe.get_doc("Journal Entry", self.return_forfeited_entry).cancel()
-        # jv.cancel()
-        self.db_set({'forfeited', 0})
-        self.db_set("write_off_account", 0)
-        self.db_set("return_date", None) 
-        self.db_set('return_forfeited_entry', None)
-        self.db_set("status", "Paid")

@@ -1,11 +1,22 @@
 from . import __version__ as app_version
 
 app_name = "emd_management"
-app_title = "Emd Management"
+app_title = "EMD Management"
 app_publisher = "FinByz"
-app_description = "Emd Management App"
-app_email = "info@finbyz.com"
+app_description = "Track tender Earnest Money Deposits (EMD) in ERPNext with journal entries, status and refund reminders"
+app_email = "info@finbyz.tech"
 app_license = "GPL-3.0"
+
+required_apps = ["erpnext"]
+
+add_to_apps_screen = [
+	{
+		"name": "emd_management",
+		"logo": "/assets/emd_management/images/emd_management-logo.svg",
+		"title": "EMD Management",
+		"route": "/app/emd",
+	}
+]
 
 # Includes in <head>
 # ------------------
@@ -30,7 +41,6 @@ app_license = "GPL-3.0"
 
 # include js in doctype views
 # doctype_js = {"doctype" : "public/js/doctype.js"}
-doctype_list_js = {"EMD" : "emd_management/emd_management/doctype/emd/emd_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 doctype_js = {"Journal Entry": "public/js/journal_entry.js"}
@@ -221,6 +231,6 @@ scheduler_events = {
 fixtures = [
        {
         "dt": "Property Setter", 
-        "filters":[["name", "in", ['EMD-payment_mode-hidden','EMD-payment_mode-reqd','EMD-receipient-fetch_from','EMD-naming_series-options','EMD-cost_center-fetch_from', 'EMD-write_off_account-allow_on_submit', 'EMD-bank_account-depends_on', 'EMD-cancel_forfeited-depends_on', 'EMD-cost_center-fetch_if_empty', 'EMD-reference_date-default', 'Journal Entry-voucher_type-options']]]
+        "filters":[["name", "in", ['EMD-payment_mode-hidden','EMD-payment_mode-reqd','EMD-receipient-fetch_from','EMD-naming_series-options','EMD-cost_center-fetch_from', 'EMD-write_off_account-allow_on_submit', 'EMD-bank_account-depends_on', 'EMD-cancel_forfeited-depends_on', 'EMD-cost_center-fetch_if_empty', 'EMD-reference_date-default']]]
       },
 ]
